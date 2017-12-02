@@ -113,7 +113,7 @@ This example game command generate a random value at initial input, and let user
 
 ![](https://raw.githubusercontent.com/wiki/oklahomer/go-sarah/images/user-context/guess.png)
 
-Below example uses `sarah.CommandPropsBuilder` to setup non contradicting set of arguments to build `sarah.Command` on the fly.
+Below example uses `sarah.CommandPropsBuilder` to setup non contradicting set of arguments to build `sarah.Command` on the fly. See [CommandPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/CommandPropsBuilder) for detailed usage.
 ```go
 var guessProps = sarah.NewCommandPropsBuilder().
 	BotType(slack.SLACK).
