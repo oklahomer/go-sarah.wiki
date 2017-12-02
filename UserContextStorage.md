@@ -27,6 +27,7 @@ This example command `TodoCommand` let user supply required arguments step by st
 
 ![](https://raw.githubusercontent.com/wiki/oklahomer/go-sarah/images/user-context/todo.png)
 
+In this example `sarah.Command` is implemented by `TodoCommand` struct. To see how to create one with `sarah.CommandPropsBuilder`, see later example.
 ```go
 type Schedule struct {
 	time        time.Time
@@ -104,5 +105,55 @@ type dataBase struct {
 
 func (db *dataBase) StoreSchedule(schedule *Schedule) {
 	// Create record
+}
+```
+
+## Game that Checks User Input Until Certain Condition is Met
+This example game command generate a random value at initial input, and let user input numbers until given number is equal to the initially generated value.
+
+![](https://raw.githubusercontent.com/wiki/oklahomer/go-sarah/images/user-context/guess.png)
+
+Below example uses `sarah.CommandPropsBuilder` to setup non contradicting set of arguments to build `sarah.Command` on the fly.
+```go
+var guessProps = sarah.NewCommandPropsBuilder().
+	BotType(slack.SLACK).
+	Identifier("guess").
+	InputExample(".guess").
+	MatchFunc(func(input sarah.Input) bool {
+		return strings.HasPrefix(strings.TrimSpace(input.Message()), ".guess")
+	}).
+	Func(func(ctx context.Context, input sarah.Input) (*sarah.CommandResponse, error) {
+		// Generate answer value at the very beginning.
+		rand.Seed(time.Now().UnixNano())
+		answer := rand.Intn(100)
+
+		// Let user guess the right answer.
+		return slack.NewStringResponseWithNext("Input number.", func(c context.Context, i sarah.Input) (*sarah.CommandResponse, error) {
+			return guessFunc(c, i, answer)
+		}), nil
+	}).
+	MustBuild()
+
+func guessFunc(_ context.Context, input sarah.Input, answer int) (*sarah.CommandResponse, error) {
+	// For handiness, create a function that recursively calls guessFunc until user input right answer.
+	retry := func(c context.Context, i sarah.Input) (*sarah.CommandResponse, error) {
+		return guessFunc(c, i, answer)
+	}
+
+	// See if user inputs valid number.
+	guess, err := strconv.Atoi(strings.TrimSpace(input.Message()))
+	if err != nil {
+		return slack.NewStringResponseWithNext("Invalid input format.", retry), nil
+	}
+
+	// If guess is right, tell user and finish current user context.
+	// Otherwise let user input next guess with bit of a hint.
+	if guess == answer {
+		return slack.NewStringResponse("Correct!"), nil
+	} else if guess > answer {
+		return slack.NewStringResponseWithNext("Smaller!", retry), nil
+	} else {
+		return slack.NewStringResponseWithNext("Bigger!", retry), nil
+	}
 }
 ```
