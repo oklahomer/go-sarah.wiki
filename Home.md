@@ -1,1 +1,1 @@
-Welcome to the go-sarah wiki!
+Now introduction and how-tos are being migrated from project README.md to this wiki page, so more details can be covered and be organized.
