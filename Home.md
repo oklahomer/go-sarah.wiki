@@ -1,1 +1,22 @@
-Now introduction and how-tos are being migrated from project README.md to this wiki page, so more details can be covered and be organized.
+`go-sarah` is a general purpose bot framework that enables developers to create and customize their own bot experiences with any chat service. This comes with a unique feature called "_**stateful command**_" as well as some basic features such as _**command**_ and _**scheduled task**_. In addition to those features, this provides rich life cycle management including _**live configuration update**_, _**customizable alerting mechanism**_, _**automated command/task (re-)building**_ and _**concurrent command/task execution**_.
+
+`go-sarah` is composed of fine grained components to provide above features. Those components have their own interfaces and default implementations, so developers are free to customize bot behavior by supplying own implementation.
+
+# Stateful Command
+While typical bot implementation is somewhat "**stateless**" and hence user-bot interaction does not consider previous user state, `go-sarah` has an idea of "user's conversational context" to support "**stateful command**." Below image depicts how a stateful command called `.guess` works.
+
+![](https://raw.githubusercontent.com/oklahomer/go-sarah/master/doc/img/simple_example.png)
+
+When an executed command returns `sarah.UserContext` as part of `sarah.CommandResponse`, the context information is stored in `sarah.UserContextStorage` and the next input from the same user is fed to a function defined by `sarah.UserContext.` Details should be found at [sarah.UserContextStorage wiki](https://github.com/oklahomer/go-sarah/wiki/UserContextStorage).
+
+# Command
+
+# Scheduled Task
+
+# Live Configuration Update
+
+# Customizable Alerting Mechanism
+
+# Automated Command/Task (Re-)building
+
+# Concurrent Command/Task Execution
