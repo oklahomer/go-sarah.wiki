@@ -7,7 +7,7 @@ While typical bot implementation is somewhat "**stateless**" and hence user-bot 
 
 ![](https://raw.githubusercontent.com/oklahomer/go-sarah/master/doc/img/simple_example.png)
 
-When an executed command returns `sarah.UserContext` as part of `sarah.CommandResponse`, the context information is stored in `sarah.UserContextStorage` and the next input from the same user is fed to a function defined by `sarah.UserContext.` Details should be found at [sarah.UserContextStorage wiki](https://github.com/oklahomer/go-sarah/wiki/UserContextStorage).
+When an executed command returns `sarah.UserContext` as part of `sarah.CommandResponse`, the context information is stored in `sarah.UserContextStorage` and the next input from the same user is fed to a function defined by `sarah.UserContext.` Details should be found at [sarah.UserContextStorage wiki](https://github.com/oklahomer/go-sarah/wiki/UserContextStorage). An example code that use in-memory `sarah.UserContextStorage` is located at [example/plugins/guess](https://github.com/oklahomer/go-sarah/blob/master/examples/plugins/guess/props.go).
 
 # Command
 
