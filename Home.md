@@ -9,9 +9,13 @@ While typical bot implementation is somewhat "**stateless**" and hence user-bot 
 
 When an executed command returns `sarah.UserContext` as part of `sarah.CommandResponse`, the context information is stored in `sarah.UserContextStorage` and the next input from the same user is fed to a function defined by `sarah.UserContext.` Details should be found at [sarah.UserContextStorage wiki](https://github.com/oklahomer/go-sarah/wiki/UserContextStorage). An example code that use in-memory `sarah.UserContextStorage` is located at [example/plugins/guess](https://github.com/oklahomer/go-sarah/blob/master/examples/plugins/guess/props.go).
 
-# Command
+# Pluggable Unit of Executable Jobs
+In this project, two kinds of pluggable unit of executable jobs, "**command**" and "**scheduled task**", are supported.
 
-# Scheduled Task
+## Command
+Command is a pluggable job that is executed against user input. Any struct can be a command when it satisfies `sarah.Command`. To ease the construction of `sarah.Command` and to support live configuration update, `sarah.CommandPropsBuilder` so `go-sarah` can (re-)create `sarah.Command` instance on the fly. See [Command](https://github.com/oklahomer/go-sarah/wiki/Command) and [CommandPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/CommandPropsBuilder) for details.
+
+## Scheduled Task
 
 # Live Configuration Update
 
