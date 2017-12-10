@@ -25,9 +25,11 @@ if err != nil {
 ## Ler User Input Required Arguments Step by Step
 This example command `TodoCommand` let user supply required arguments step by step for better user experience.
 
-![](https://raw.githubusercontent.com/wiki/oklahomer/go-sarah/images/user-context/todo.png)
+![](https://raw.githubusercontent.com/wiki/oklahomer/go-sarah/images/user-context/todo_captioned.png)
 
-In this example `sarah.Command` is implemented by `TodoCommand` struct. To see how to create one with `sarah.CommandPropsBuilder`, see later example.
+Simplified example code is as below. In this example `sarah.Command` is implemented by `TodoCommand` struct. Complete runnable code is located at [./example/plugins/todo](https://github.com/oklahomer/go-sarah/tree/master/examples/plugins/todo).
+
+To see how to create one with `sarah.CommandPropsBuilder`, see later example.
 ```go
 type Schedule struct {
 	time        time.Time
@@ -111,7 +113,7 @@ func (db *dataBase) StoreSchedule(schedule *Schedule) {
 ## Game that Checks User Input Until Certain Condition is Met
 This example game command generate a random value at initial input, and let user input numbers until given number is equal to the initially generated value.
 
-![](https://raw.githubusercontent.com/wiki/oklahomer/go-sarah/images/user-context/guess.png)
+![](https://raw.githubusercontent.com/wiki/oklahomer/go-sarah/images/user-context/guess_captioned.png)
 
 Below example uses `sarah.CommandPropsBuilder` to setup non contradicting set of arguments to build `sarah.Command` on the fly. See [CommandPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/CommandPropsBuilder) for detailed usage.
 ```go
