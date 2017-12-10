@@ -29,6 +29,7 @@ Command is a pluggable job that is executed against user input. Any struct can b
 While command is a job that is executed against user input, scheduled task is a job that is executed in a scheduled manner. The result can be sent to a pre-defined destination or to a destination defined by `sarah.ScheduledTaskResult`. Just like command, anything can be a scheduled task as long as a struct implements `sarah.ScheduledTask` interface. Also `sarah.ScheduledTaskPropsBuilder` is provided to support live configuration update and (re-)create `sarah.ScheduledTask` instance on the fly. See [ScheduledTask]() and [ScheduledTaskPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/ScheduledTaskPropsBuilder) for details.
 
 # Live Configuration Update
+Live configuration update is `go-sarah`'s signature feature that reflects configuration update for command and scheduled task on the fly in a thread safe manner. For proper settings, see [Live Configuration Update](https://github.com/oklahomer/go-sarah/wiki/Live-Configuration-Update).
 
 # Customizable Alerting Mechanism
 
