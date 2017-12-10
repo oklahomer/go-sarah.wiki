@@ -4,6 +4,9 @@
 
 # Table of Contents 
 - [Stateful Command](#stateful-command)
+  - [Input Arguments in Conversational Manner](#input-arguments-in-conversational-manner)
+  - [Game Command](#game-command)
+  - [Under the Hood](#under-the-hood)
 - [Pluggable Unit of Executable Jobs](#pluggable-unit-of-executable-jobs)
   - [Command](#command)
   - [Scheduled Task](#scheduled-task)
@@ -13,10 +16,18 @@
 - [Concurrent Command/Task Execution](#concurrent-commandtask-execution)
 
 # Stateful Command
-While typical bot implementation is somewhat "**stateless**" and hence user-bot interaction does not consider previous user state, `go-sarah` has an idea of "user's conversational context" to support "**stateful command**." Below image depicts how a stateful command called `.guess` works.
+While typical bot implementation is somewhat "**stateless**" and hence user-bot interaction does not consider previous user state, `go-sarah` has an idea of "user's conversational context" to support "**stateful command**." Below images depict some useful implementations of stateful command.
 
-![](https://raw.githubusercontent.com/oklahomer/go-sarah/master/doc/img/simple_example.png)
+## Input Arguments in Conversational Manner
+One useful way to use stateful command is to let user supply series of required arguments in conversational manner. In this way, a user does not have to supply all arguments at once like ".todo Buy milk 2017-12-11 12:00." Instead a user is encouraged to input required arguments one at a time. Take a look at capture below:
+![](https://raw.githubusercontent.com/wiki/oklahomer/go-sarah/images/user-context/todo_captioned.png)
 
+## Game Command
+Previous example was a user friendly helper to input series of arguments. Another way to use stateful command is a game command like below:
+
+![](https://raw.githubusercontent.com/wiki/oklahomer/go-sarah/images/user-context/guess_captioned.png)
+
+## Under the Hood
 When an executed command returns `sarah.UserContext` as part of `sarah.CommandResponse`, the context information is stored in `sarah.UserContextStorage` and the next input from the same user is fed to a function defined by `sarah.UserContext.` Details should be found at [sarah.UserContextStorage wiki](https://github.com/oklahomer/go-sarah/wiki/UserContextStorage). An example code that use in-memory `sarah.UserContextStorage` is located at [example/plugins/guess](https://github.com/oklahomer/go-sarah/blob/master/examples/plugins/guess/props.go).
 
 # Pluggable Unit of Executable Jobs
