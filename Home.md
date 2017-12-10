@@ -32,6 +32,7 @@ While command is a job that is executed against user input, scheduled task is a 
 Live configuration update is `go-sarah`'s signature feature that reflects configuration update for command and scheduled task on the fly in a thread safe manner. For proper settings, see [Live Configuration Update](https://github.com/oklahomer/go-sarah/wiki/Live-Configuration-Update).
 
 # Customizable Alerting Mechanism
+Developers may provide zero or more `sarah.Alerter` implementations to `go-sarah` so bot's critical state can be notified to administrator via preferred communication channel. This alerting job is executed in a panic proof manner so even if one or more alerter fails, the next available alerter still runs until there is no more alerter to call. This is recommended to register one or more alerters for better system availability. See [Alerter](https://github.com/oklahomer/go-sarah/wiki/Alerter) for details.
 
 # Automated Command/Task (Re-)building
 
