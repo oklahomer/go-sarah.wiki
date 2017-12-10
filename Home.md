@@ -26,6 +26,7 @@ In this project, two kinds of pluggable unit of executable jobs, "**command**" a
 Command is a pluggable job that is executed against user input. Any struct can be a command when it satisfies `sarah.Command`. To ease the construction of `sarah.Command` and to support live configuration update, `sarah.CommandPropsBuilder` so `go-sarah` can (re-)create `sarah.Command` instance on the fly. See [Command](https://github.com/oklahomer/go-sarah/wiki/Command) and [CommandPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/CommandPropsBuilder) for details.
 
 ## Scheduled Task
+While command is a job that is executed against user input, scheduled task is a job that is executed in a scheduled manner. The result can be sent to a pre-defined destination or to a destination defined by `sarah.ScheduledTaskResult`. Just like command, anything can be a scheduled task as long as a struct implements `sarah.ScheduledTask` interface. Also `sarah.ScheduledTaskPropsBuilder` is provided to support live configuration update and (re-)create `sarah.ScheduledTask` instance on the fly. See [ScheduledTask]() and [ScheduledTaskPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/ScheduledTaskPropsBuilder) for details.
 
 # Live Configuration Update
 
