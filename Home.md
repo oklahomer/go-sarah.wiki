@@ -2,6 +2,16 @@
 
 `go-sarah` is composed of fine grained components to provide above features. Those components have their own interfaces and default implementations, so developers are free to customize bot behavior by supplying own implementation.
 
+# Table of Contents 
+- [Stateful Command](#stateful-command)
+- [Pluggable Unit of Executable Jobs](#pluggable-unit-of-executable-jobs)
+  - [Command](#command)
+  - [Scheduled Task](#scheduled-task)
+- [Live Configuration Update](#live-configuration-update)
+- [Customizable Alerting Mechanism](#customizable-alerting-mechanism)
+- [Automated Command/Task (Re-)building](#automated-commandtask-re-building)
+- [Concurrent Command/Task Execution](#concurrent-commandtask-execution)
+
 # Stateful Command
 While typical bot implementation is somewhat "**stateless**" and hence user-bot interaction does not consider previous user state, `go-sarah` has an idea of "user's conversational context" to support "**stateful command**." Below image depicts how a stateful command called `.guess` works.
 
