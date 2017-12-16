@@ -1,4 +1,4 @@
-When a bot confronts a critical situation and can not continue its operation or recover, go-sarah's alerting mechanism sends an alert to administrator. Zero or more `sarah.Alerter` implementations can be registered to send alert to desired destinations.
+When a bot confronts a critical situation and can not continue its operation or recover, go-sarah's alerting mechanism sends an alert to administrator. Zero or more `sarah.Alerter` implementations can be registered to send alerts to desired destinations.
 
 Anything that implements `sarah.Alerter` can be an alerter, and can be fed to `sarah.Runner` as `RunnerOption`. As a reference implementation, an [alerter](https://github.com/oklahomer/go-sarah/tree/master/alerter/line) that sends notification to LINE via [LINE Notify](https://notify-bot.line.me/en/) is provided. This can be used as below:
 
