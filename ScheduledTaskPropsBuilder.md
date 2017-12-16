@@ -66,3 +66,23 @@ var SlackProps = sarah.NewScheduledTaskPropsBuilder().
 ```
 
 ## Returned sarah.ScheduledTaskProps
+On `ScheduledTaskPropsBuilder.Build` or `ScheduledTaskPropsBuilder.MustBuild`, previously given arguments are validated and, if they are valid, an instance that represents non-contradicting set of arguments to construct `sarah.ScheduledTask` is returned. That is `sarah.ScheduledTaskProps`. This can be passed to `sarah.Runner` as `sarah.RunnerOption`.
+
+```go
+var SlackProps = sarah.NewScheduledTaskPropsBuilder().
+	BotType(slack.SLACK).
+	Identifier("fixed_timer").
+	Func(&timerConfig{}, func(_ context.Context) ([]*sarah.ScheduledTaskResult, error) {
+		return []*sarah.ScheduledTaskResult{
+			{
+				Content:     "Howdy!!",
+			},
+		}, nil
+	}).
+ 	DefaultDestination("#CHANNEL_ID_COMES_HERE").      
+	Schedule("@every 1m").
+	MustBuild()
+
+runner, _ := sarah.NewRunner(config, sarah.WithScheduledTaskProps(props))
+runner.Run(context.TODO())
+```
