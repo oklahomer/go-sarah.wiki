@@ -1,0 +1,1 @@
+To have a grasp of overall architecture, have a look at [Components](https://github.com/oklahomer/go-sarah/wiki/Components).
