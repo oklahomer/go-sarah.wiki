@@ -74,3 +74,5 @@ type Adapter interface {
 ```
 
 `sarah.Adapter`'s implementation is responsible for receiving input from and sending output to corresponding chat-service. If persistent connection such as WebSocket is required, this is adapter's responsibility to sustain stable connection until bot context is canceled. When adapter can not proceed its operation, adapter may send error state to `sarah.Runner` via `func(error)` that is passed on `Adapter.Run`. Runner then receives the critical state, sends alerts via registered [sarah.Alerter](https://github.com/oklahomer/go-sarah/wiki/Alerter)s and cancels bot context. Note that all components' life cycles are managed by `sarah.Runner`.
+
+Adapters for [LINE](https://github.com/oklahomer/go-sarah-line), [Slack](https://github.com/oklahomer/go-sarah/tree/master/slack) and [Gitter](https://github.com/oklahomer/go-sarah/tree/master/gitter) are provided as reference implementations.
