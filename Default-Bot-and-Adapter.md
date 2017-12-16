@@ -49,3 +49,28 @@ Stashing group of `sarah.Command`s and executing corresponding one against user 
 Other than those common tasks, `sarah.defaultBot` simply delegates chat-service specific tasks to wrapped `sarah.Adapter`; `defaultBot.SendMessage` proxies arguments to `Adapter.SendMessage`, `defaultBot.Run` proxies arguments to `Adapter.Run`. Remember `defaultBot.Respond` also calls `Adapter.SendMessage` internally to send output back to user.
 
 # Adapter
+Since all common tasks are handled by `sarah.defaultBot`, `sarah.Adapter`'s interface is rather minimal:
+```go
+// Adapter defines interface that each bot adapter implementation has to satisfy.
+// Instance of its concrete struct and series of sarah.DefaultBotOptions can be fed to defaultBot via sarah.NewBot() to have sarah.Bot.
+// Returned bot instance can be fed to Runner to have its life cycle managed.
+type Adapter interface {
+	// BotType represents what this Bot implements. e.g. slack, gitter, cli, etc...
+	// This can be used as a unique ID to distinguish one from another.
+	BotType() BotType
+
+	// Run is called on Runner.Run by wrapping bot instance.
+	// On this call, start interacting with corresponding service provider.
+	// This may run in a blocking manner til given context is canceled since a new goroutine is allocated for this task.
+	// When the service provider sends message to us, convert that message payload to Input and send to Input channel.
+	// Runner will receive the Input instance and proceed to find and execute corresponding command.
+	Run(context.Context, func(Input) error, func(error))
+
+	// SendMessage sends message to corresponding service provider.
+	// This can be called by scheduled task or in response to input from service provider.
+	// Be advised: this method may be called simultaneously from multiple workers.
+	SendMessage(context.Context, Output)
+}
+```
+
+`sarah.Adapter`'s implementation is responsible for receiving input from and sending output to corresponding chat-service. If persistent connection such as WebSocket is required, this is adapter's responsibility to sustain stable connection until bot context is canceled. When adapter can not proceed its operation, adapter may send error state to `sarah.Runner` via `func(error)` that is passed on `Adapter.Run`. Runner then receives the critical state, sends alerts via registered [sarah.Alerter](https://github.com/oklahomer/go-sarah/wiki/Alerter)s and cancels bot context. Note that all components' life cycles are managed by `sarah.Runner`.
