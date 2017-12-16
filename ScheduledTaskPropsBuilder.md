@@ -26,5 +26,43 @@ var SlackProps = sarah.NewScheduledTaskPropsBuilder().
 ```
 
 ## Live Configuration Update
+[Live Configuration Update](https://github.com/oklahomer/go-sarah/wiki/Live-Configuration-Update) feature detects configuration file update event, and applies changes to corresponding configuration struct. During this process, `sarah.ScheduledTask` is re-built. Since `sarah.ScheduledTaskProps` represents a non-contradicting set of arguments, `sarah.Runner` does not have to worry about arguments' inconsistency.
+
+This feature is especially useful to have schedule and output destination settings in a configuration file, and update the settings without bot reboot.
+
+```go
+type timerConfig struct {
+	ChannelID slackobject.ChannelID `yaml:"channel_id"`
+	TaskSchedule string `yaml:"task_schedule"`
+}
+
+// timerConfig implements DestinatedConfig to ensure default destination is provided by this configuration struct.
+var _ sarah.DestinatedConfig = (*timerConfig)(nil)
+
+// timerConfig implements ScheduledConfig to ensure task schedule is provided by this configuration struct.
+var _ sarah.ScheduledConfig = (*timerConfig)(nil)
+
+func (cfg *timerConfig) DefaultDestination() OutputDestination {
+	return cfg.ChannelID
+}
+
+func (cfg *timerConfig) Schedule() string {
+	return cfg.TaskSchedule
+}
+
+cfg := &timerConfig{}
+var SlackProps = sarah.NewScheduledTaskPropsBuilder().
+	BotType(slack.SLACK).
+	Identifier("fixed_timer").
+	ConfigurableFunc(cfg, func(_ context.Context, config sarah.TaskConfig) ([]*sarah.ScheduledTaskResult, error) {
+		return []*sarah.ScheduledTaskResult{
+			{
+				Content:     "Howdy!!",
+				Destination: config.(*timerConfig).DefaultDestination(),
+			},
+		}, nil
+	}).
+	MustBuild()
+```
 
 ## Returned sarah.ScheduledTaskProps
