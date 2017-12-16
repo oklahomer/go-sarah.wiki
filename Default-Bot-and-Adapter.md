@@ -42,5 +42,8 @@ func NewBot(adapter sarah.Adapter, options ...sarah.DefaultBotOption) (sarah.Bot
 ```
 
 # Default Bot
+As previously introduced, `sarah.defaultBot` implements some common tasks that most bot implementations must deal with. This `sarah.defaultBot` wraps given `sarah.Adapter` implementation, handle common tasks internally, and delegate chat-service specific tasks to `sarah.Adapter`.
+
+Stashing group of `sarah.Command`s and executing corresponding one against user input are example of such common tasks. `defaultBot.AppendCommand` and `defaultBot.Respond` take care of those tasks. Since the idea of *user's conversational context* and its implementation is `go-sarah`'s signature feature, `sarah.defaultBot` also takes care of this when [`sarah.UserContextStorage`](https://github.com/oklahomer/go-sarah/wiki/UserContextStorage) is passed on its initialization. When `defaultBot.Respond` receives `sarah.Input`, this searches for stored user's conversational context with `Input.SenderKey`. If `sarah.ContextualFunc` is returned from `sarah.UserContextStorage`, default bot considers the user is in the middle of conversation, execute `sarah.ContextualFunc`, and send returned `sarah.Output` back to user. When `sarah.UserContextFunc` is not returned, user is not in the conversational context so first matching `sarah.Command` is executed. Stashed `sarah.Command`s' `Command.Match` is called in the appended order. To prioritize commands, call `Bot.AppendCommand` in the order of priority. When commands are created from [`sarah.CommandProps`](https://github.com/oklahomer/go-sarah/wiki/CommandPropsBuilder) on the fly, pass `sarah.CommandProps`s to `sarah.Runner` in order of priority.
 
 # Adapter
