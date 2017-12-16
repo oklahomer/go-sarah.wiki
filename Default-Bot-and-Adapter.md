@@ -33,7 +33,7 @@ type Bot interface {
 }
 ```
 
-Developers are free to implement their own `sarah.Bot` to have very own bot experiences. In most cases, however, some tasks such as `sarah.Command` stashing and its execution on `bot.Respond` is common. To ease `sarah.Bot` implementation, this project extracts those common tasks and implements with `sarah.defaultBot`. Other chat-service specific tasks are to be implemented by `sarah.Adapter`. The struct `sarah.defaultBot` is package private and its initialization can only be done by calling `sarah.NewBot`, which takes `sarah.Aapter` implementation and series of `sarah.DefaultBotOption`s as arguments. Returned value is a `sarah.Bot` interface so this can be fed to `sarah.Runner` to work as a `sarah.Bot`
+Developers are free to implement their own `sarah.Bot` to have very own bot experiences. In most cases, however, some tasks such as `sarah.Command` stashing and its execution on `bot.Respond` is common. To ease `sarah.Bot` implementation, this project extracts those common tasks and implements with `sarah.defaultBot`. Other chat-service specific tasks are to be implemented by `sarah.Adapter`. The struct `sarah.defaultBot` is package private and its initialization can only be done by calling `sarah.NewBot`, which takes `sarah.Aapter` implementation and series of `sarah.DefaultBotOption`s as arguments. Returned value is a `sarah.Bot` interface so this can be fed to `sarah.Runner` to work as a `sarah.Bot`.
 
 ```go
 func NewBot(adapter sarah.Adapter, options ...sarah.DefaultBotOption) (sarah.Bot, error) {
