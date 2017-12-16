@@ -1,0 +1,32 @@
+# Overview
+`go-sarah` is composed of fine grained components to provide rich features with higher customizability. Those components have their own interfaces and default implementations, so developers are free to customize bot behavior by replacing default implementation with own customized implementation. Those components support a unique feature called "_**stateful command**_" as well as some basic features such as _**command**_ and _**scheduled task**_. In addition to those features, rich life cycle management including _**live configuration update**_, _**customizable alerting mechanism**_, _**automated command/task (re-)building**_ and _**concurrent command/task execution**_ are supported.
+
+![](https://raw.githubusercontent.com/oklahomer/go-sarah/master/doc/uml/component.png)
+
+# Design Rationale
+Instead of trying to meet all developers’ needs, this bot framework is composed of fine grained replaceable components. Each component has its interface and at least one default implementation. If one wishes to modify bot’s behavior, one may implement corresponding interface and replace default implementation. They each are designed to have one and only one domain to serve, so customization should require minimum effort.
+
+# Details
+## Runner
+`sarah.Runner` is responsible for coordinating all other components life cycles.
+See [Runner](https://github.com/oklahomer/go-sarah/wiki/Runner) for details.
+
+## Bot / Adapter
+`sarah.Bot` implementation is responsible for receiving input from chat service, respond with proper command execution, sending output back to chat service. While `sarah.Runner` is responsible for coordinating all components, this works as a bridge between go-sarah's system and connected chat service.
+See [Default Bot and Adapter](https://github.com/oklahomer/go-sarah/wiki/Default-Bot-and-Adapter) for details.
+
+## Command
+`sarah.Command` interface represents a plugin that receives user input and return response.  See [Command](https://github.com/oklahomer/go-sarah/wiki/Command) for details.
+
+## Scheduled Task
+While command is a job that is executed against user input, scheduled task is a job that is executed in a scheduled manner. See [ScheduledTask](https://github.com/oklahomer/go-sarah/wiki/ScheduledTask) for details.
+
+## UserContextStorage
+The idea and its implementation of "**user's conversational context**" is go-sarah's signature feature. While typical bot implementation is somewhat "stateless" and hence user-bot interaction does not consider previous state, Sarah let `sarah.Command` tell what action to follow on next user input and stash current state temporary. UserContextStorage is where user's current state is stored. See [UserContextStorage](https://github.com/oklahomer/go-sarah/wiki/UserContextStorage) for details.
+
+## Worker
+`sarah.Runner` coordinates other components' job execution with its internal worker. By default `sarah.Worker`'s default implementation that supports panic-proof concurrent job execution is used. Command is also executed in this worker so developers do not have to worry about flooding inputs. Use preferred `sarah.Worker` implementation to customize worker behavior.
+
+## Alerter
+When a bot confronts a critical situation and can not continue its operation or recover, go-sarah's alerting mechanism sends an alert to administrator. Zero or more `sarah.Alerter` implementations can be registered to send alerts to desired destinations.
+Seee [Alerter](https://github.com/oklahomer/go-sarah/wiki/Alerter) for details.
