@@ -1,0 +1,46 @@
+# Overview
+`sarah.Bot` implementation is responsible for receiving input from chat service, respond with propper command execution, sending output back to chat service. While `sarah.Runner` is responsible for coordinating all components, this works as a *bridge* between `go-sarah`'s system and connected chat service. The interface is defined as below:
+
+```go
+// Bot provides interface for each bot implementation.
+// Instance of concrete type can be fed to sarah.Runner to have its lifecycle under control.
+// Multiple Bot implementation may be registered to single Runner.
+type Bot interface {
+	// BotType represents what this Bot implements. e.g. slack, gitter, cli, etc...
+	// This can be used as a unique ID to distinguish one from another.
+	BotType() BotType
+
+	// Respond receives user input, look for corresponding command, execute it, and send result back to user if possible.
+	Respond(context.Context, Input) error
+
+	// SendMessage sends message to destination depending on the Bot implementation.
+	// This is mainly used to send scheduled task's result.
+	// Be advised: this method may be called simultaneously from multiple workers.
+	SendMessage(context.Context, Output)
+
+	// AppendCommand appends given Command implementation to Bot internal stash.
+	// Stashed commands are checked against user input in Bot.Respond, and if Command.Match returns true, the
+	// Command is considered as "corresponds" to the input, hence its Command.Execute is called and the result is
+	// sent back to user.
+	AppendCommand(Command)
+
+	// Run is called on Runner.Run to let this Bot interact with corresponding service provider.
+	// For example, this is where Bot or Bot's corresponding Adapter initiates connection with service provider.
+	// This may run in a blocking manner til given context is canceled since a new goroutine is allocated for this task.
+	// When the service provider sends message to us, convert that message payload to Input and send to Input channel.
+	// Runner will receive the Input instance and proceed to find and execute corresponding command.
+	Run(context.Context, func(Input) error, func(error))
+}
+```
+
+Developers are free to implement their own `sarah.Bot` to have very own bot experiences. In most cases, however, some tasks such as `sarah.Command` stashing and its execution on `bot.Respond` is common. To ease `sarah.Bot` implementation, this project extracts those common tasks and implements with `sarah.defaultBot`. Other chat-service specific tasks are to be implemented by `sarah.Adapter`. The struct `sarah.defaultBot` is package private and its initialization can only be done by calling `sarah.NewBot`, which takes `sarah.Aapter` implementation and series of `sarah.DefaultBotOption`s as arguments. Returned value is a `sarah.Bot` interface so this can be fed to `sarah.Runner` to work as a `sarah.Bot`
+
+```go
+func NewBot(adapter sarah.Adapter, options ...sarah.DefaultBotOption) (sarah.Bot, error) {
+        ...
+}
+```
+
+# Default Bot
+
+# Adapter
