@@ -1,6 +1,6 @@
-`go-sarah` is a general purpose bot framework that enables developers to create and customize their own bot experiences with any chat service. This comes with a unique feature called "_**stateful command**_" as well as some basic features such as _**command**_ and _**scheduled task**_. In addition to those features, this provides rich life cycle management including _**live configuration update**_, _**customizable alerting mechanism**_, _**automated command/task (re-)building**_ and _**concurrent command/task execution**_.
+This project, `go-sarah`, is a general purpose bot framework that enables developers to create and customize their own bot experiences with any chat service. This comes with a unique feature called "_**stateful command**_" as well as some basic features such as _**command**_ and _**scheduled task**_. In addition to those features, this provides rich life cycle management mechanism including _**live configuration update**_, _**customizable alerting mechanism**_, _**automated command/task (re-)building**_ and _**concurrent command/task execution**_.
 
-`go-sarah` is composed of fine grained components to provide above features. Those components have their own interfaces and default implementations, so developers are free to customize bot behavior by supplying own implementation.
+This framework is composed of fine grained components to provide above features. Those components have their own interfaces and default implementations, so developers are free to customize bot behavior by supplying own implementation.
 
 # Table of Contents 
 - [Stateful Command](#stateful-command)
@@ -16,37 +16,39 @@
 - [Concurrent Command/Task Execution](#concurrent-commandtask-execution)
 
 # Stateful Command
-While typical bot implementation is somewhat "**stateless**" and hence user-bot interaction does not consider previous user state, `go-sarah` has an idea of "user's conversational context" to support "**stateful command**." Below images depict some useful implementations of stateful command.
+While typical bot implementation is somewhat "**stateless**" and hence user-bot interaction does not consider previous user state, `go-sarah` has an idea of "**user's conversational context**" to support "**stateful command**." Below examples depict some useful implementations of stateful command.
 
 ## Input Arguments in Conversational Manner
-One useful way to use stateful command is to let user supply series of required arguments in conversational manner. In this way, a user does not have to supply all arguments at once like ".todo Buy milk 2017-12-11 12:00." Instead a user is encouraged to input required arguments one at a time. Take a look at capture below:
+One useful way to use stateful command is to let user supply series of required arguments in a conversational manner. In this way, a user does not have to supply all arguments at once like ".todo Buy milk 2017-12-11 12:00." Instead a user is encouraged to input required arguments one at a time. Take a look at a capture below:
 ![](https://raw.githubusercontent.com/wiki/oklahomer/go-sarah/images/user-context/todo_captioned.png)
 
 ## Game Command
-Previous example was a user friendly helper to input series of arguments. Another way to use stateful command is a game command like below:
+Previous example was a user friendly helper to gather a series of arguments. Another way to use stateful command is a game command like below:
 
 ![](https://raw.githubusercontent.com/wiki/oklahomer/go-sarah/images/user-context/guess_captioned.png)
 
 ## Under the Hood
-When an executed command returns `sarah.UserContext` as part of `sarah.CommandResponse`, the context information is stored in `sarah.UserContextStorage` and the next input from the same user is fed to a function defined by `sarah.UserContext.` Details should be found at [sarah.UserContextStorage wiki](https://github.com/oklahomer/go-sarah/wiki/UserContextStorage). An example code that use in-memory `sarah.UserContextStorage` is located at [example/plugins/todo](https://github.com/oklahomer/go-sarah/blob/master/examples/plugins/todo/command.go) and [example/plugins/guess](https://github.com/oklahomer/go-sarah/blob/master/examples/plugins/guess/props.go).
+When an executed command returns `sarah.UserContext` as part of `sarah.CommandResponse`, the context information is stored in `sarah.UserContextStorage`, and the next input from the same user is fed to a function declared by `sarah.UserContext.` Details should be found at [sarah.UserContextStorage](https://github.com/oklahomer/go-sarah/wiki/UserContextStorage). Example codes that use in-memory `sarah.UserContextStorage` are located at [example/plugins/todo](https://github.com/oklahomer/go-sarah/blob/master/examples/plugins/todo/command.go) and [example/plugins/guess](https://github.com/oklahomer/go-sarah/blob/master/examples/plugins/guess/props.go).
 
 # Pluggable Unit of Executable Jobs
 In this project, two kinds of pluggable unit of executable jobs, "**command**" and "**scheduled task**", are supported.
 
 ## Command
-Command is a pluggable job that is executed against user input. Any struct can be a command when it satisfies `sarah.Command`. To ease the construction of `sarah.Command` and to support live configuration update, `sarah.CommandPropsBuilder` so `go-sarah` can (re-)create `sarah.Command` instance on the fly. See [Command](https://github.com/oklahomer/go-sarah/wiki/Command) and [CommandPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/CommandPropsBuilder) for details.
+Command is a pluggable job that is executed against user inputs. Any struct can be a command when it satisfies `sarah.Command` interface. To ease the construction of `sarah.Command` and to support live configuration update, `sarah.CommandPropsBuilder` can be used to safely build non-contradicting set of arguments to (re-)build `sarah.Command` instance on the fly. See [Command](https://github.com/oklahomer/go-sarah/wiki/Command) and [CommandPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/CommandPropsBuilder) for details.
 
 ## Scheduled Task
-While command is a job that is executed against user input, scheduled task is a job that is executed in a scheduled manner. The result can be sent to a pre-defined destination or to a destination defined by `sarah.ScheduledTaskResult`. Just like command, anything can be a scheduled task as long as a struct implements `sarah.ScheduledTask` interface. Also `sarah.ScheduledTaskPropsBuilder` is provided to support live configuration update and (re-)create `sarah.ScheduledTask` instance on the fly. See [ScheduledTask]() and [ScheduledTaskPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/ScheduledTaskPropsBuilder) for details.
+While command is a job that is executed against user inputs, scheduled task is a job that is executed in a scheduled manner. The result can be sent to a pre-defined default destination or to a destination declared by `sarah.ScheduledTaskResult`. Just like command, anything can be a scheduled task as long as a struct implements `sarah.ScheduledTask` interface. Also `sarah.ScheduledTaskPropsBuilder` is provided to support live configuration update and (re-)create `sarah.ScheduledTask` instance on the fly. See [ScheduledTask]() and [ScheduledTaskPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/ScheduledTaskPropsBuilder) for details.
 
 # Live Configuration Update
-Live configuration update is `go-sarah`'s signature feature that reflects configuration update for command and scheduled task on the fly in a thread safe manner. For proper settings, see [Live Configuration Update](https://github.com/oklahomer/go-sarah/wiki/Live-Configuration-Update).
+Live configuration update is `go-sarah`'s signature feature that reflects updated configuration for command and scheduled task on the fly in a thread safe manner. For proper settings, see [Live Configuration Update](https://github.com/oklahomer/go-sarah/wiki/Live-Configuration-Update).
 
 # Customizable Alerting Mechanism
 Developers may provide zero or more `sarah.Alerter` implementations to `go-sarah` so bot's critical state can be notified to administrator via preferred communication channel. This alerting job is executed in a panic proof manner so even if one or more alerter fails, the next available alerter still runs until there is no more alerter to call. This is recommended to register one or more alerters for better system availability. See [Alerter](https://github.com/oklahomer/go-sarah/wiki/Alerter) for details.
 
 # Automated Command/Task (Re-)building
-As previously stated, any struct that implements `sarah.Command` or `sarah.ScheduledTask` can be command or scheduled task, accordingly. To ease those implementations, developers may use `sarah.CommandPropsBuilder` and `sarah.ScheduledTaskPropsBuilder`. These builders help developers to construct a non-contradicting set of arguments, `sarah.CommandProps` and `sarah.ScheduledTaskProps`, to setup `sarah.Command` and `sarah.ScheduledTask`. These props become powerful when these are used with `Config.PluginConfigRoot` setting. When this is set and a configuration file under the directory is updated, corresponding command or scheduled task is re-built in a thread safe manner to apply the latest configuration change. See [CommandPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/CommandPropsBuilder), [ScheduledTaskPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/ScheduledTaskPropsBuilder) and [Live Configuration Update](https://github.com/oklahomer/go-sarah/wiki/Live-Configuration-Update).
+As previously stated, any struct that implements `sarah.Command` or `sarah.ScheduledTask` can be command or scheduled task, accordingly. To ease those implementations, developers may use `sarah.CommandPropsBuilder` and `sarah.ScheduledTaskPropsBuilder`. These builders help developers to construct a non-contradicting set of arguments, `sarah.CommandProps` and `sarah.ScheduledTaskProps`, to setup `sarah.Command` and `sarah.ScheduledTask` on the fly.
+
+These props become powerful when these are used with `Config.PluginConfigRoot` setting. When this is set and a configuration file under that directory is updated, corresponding command or scheduled task is re-built in a thread safe manner to apply the latest configuration change. See [CommandPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/CommandPropsBuilder), [ScheduledTaskPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/ScheduledTaskPropsBuilder) and [Live Configuration Update](https://github.com/oklahomer/go-sarah/wiki/Live-Configuration-Update).
 
 # Concurrent Command/Task Execution
-`sarah.Runner` coordinates other components' job execution with its internal worker. By default `sarah.Worker`'s default implementation that supports panic-proof concurrent job execution is used. Command is also executed in this worker so developers do not have to worry about flooding inputs. Use preferred `sarah.Worker` implementation to customize worker behavior.
+A component called `sarah.Runner` coordinates other components' job executions with its internal worker. By default `sarah.Worker`'s default implementation that supports panic-proof concurrent job execution is used. Command is also executed in this worker so developers do not have to worry about flooding inputs. Use preferred `sarah.Worker` implementation to customize worker behavior.
