@@ -4,7 +4,7 @@ This framework is composed of fine grained components to provide above features.
 
 # Table of Contents 
 - [Stateful Command](#stateful-command)
-  - [Input Arguments in Conversational Manner](#input-arguments-in-conversational-manner)
+  - [Input Arguments in a Conversational Manner](#input-arguments-in-a-conversational-manner)
   - [Game Command](#game-command)
   - [Under the Hood](#under-the-hood)
 - [Pluggable Unit of Executable Jobs](#pluggable-unit-of-executable-jobs)
@@ -18,7 +18,7 @@ This framework is composed of fine grained components to provide above features.
 # Stateful Command
 While typical bot implementation is somewhat "**stateless**" and hence user-bot interaction does not consider previous user state, `go-sarah` has an idea of "**user's conversational context**" to support "**stateful command**." Below examples depict some useful implementations of stateful command.
 
-## Input Arguments in Conversational Manner
+## Input Arguments in a Conversational Manner
 One useful way to use stateful command is to let user supply series of required arguments in a conversational manner. In this way, a user does not have to supply all arguments at once like ".todo Buy milk 2017-12-11 12:00." Instead a user is encouraged to input required arguments one at a time. Take a look at a capture below:
 ![](https://raw.githubusercontent.com/wiki/oklahomer/go-sarah/images/user-context/todo_captioned.png)
 
