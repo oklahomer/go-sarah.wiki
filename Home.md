@@ -1,4 +1,4 @@
-This project, `go-sarah`, is a general purpose bot framework that enables developers to create and customize their own bot experiences with any chat service. This comes with a unique feature called "_**stateful command**_" as well as some basic features such as _**command**_ and _**scheduled task**_. In addition to those features, this provides rich life cycle management mechanism including _**live configuration update**_, _**customizable alerting mechanism**_, _**automated command/task (re-)building**_ and _**concurrent command/task execution**_.
+This project, `go-sarah`, is a general purpose bot framework that enables developers to create and customize their own bot experiences with any chat service. This comes with a unique feature called "_**stateful command**_" as well as some basic features such as _**command**_ and _**scheduled task**_. In addition to those features, this provides rich life cycle management mechanism including _**live configuration update**_, _**customizable alerting mechanism**_, _**automated command/task (re-)building**_, _**customizable logger**_ and _**concurrent command/task execution**_.
 
 This framework is composed of fine grained components to provide above features. Those components have their own interfaces and default implementations, so developers are free to customize bot behavior by supplying own implementation.
 
@@ -13,6 +13,7 @@ This framework is composed of fine grained components to provide above features.
 - [Live Configuration Update](#live-configuration-update)
 - [Customizable Alerting Mechanism](#customizable-alerting-mechanism)
 - [Automated Command/Task (Re-)building](#automated-commandtask-re-building)
+- [Customizable Logger](#customizable-logger)
 - [Concurrent Command/Task Execution](#concurrent-commandtask-execution)
 
 # Stateful Command
@@ -49,6 +50,9 @@ Developers may provide zero or more `sarah.Alerter` implementations to `go-sarah
 As previously stated, any struct that implements `sarah.Command` or `sarah.ScheduledTask` can be command or scheduled task, accordingly. To ease those implementations, developers may use `sarah.CommandPropsBuilder` and `sarah.ScheduledTaskPropsBuilder`. These builders help developers to construct a non-contradicting set of arguments, `sarah.CommandProps` and `sarah.ScheduledTaskProps`, to setup `sarah.Command` and `sarah.ScheduledTask` on the fly.
 
 These props become powerful when these are used with `Config.PluginConfigRoot` setting. When this is set and a configuration file under that directory is updated, corresponding command or scheduled task is re-built in a thread safe manner to apply the latest configuration change. See [CommandPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/CommandPropsBuilder), [ScheduledTaskPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/ScheduledTaskPropsBuilder) and [Live Configuration Update](https://github.com/oklahomer/go-sarah/wiki/Live-Configuration-Update).
+
+# Customizable Logger
+TODO: add description.
 
 # Concurrent Command/Task Execution
 A component called `sarah.Runner` coordinates other components' job executions with its internal worker. By default `sarah.Worker`'s default implementation that supports panic-proof concurrent job execution is used. Command is also executed in this worker so developers do not have to worry about flooding inputs. Use preferred `sarah.Worker` implementation to customize worker behavior.
