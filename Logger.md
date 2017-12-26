@@ -64,4 +64,4 @@ type Logger interface {
 }
 ```
 
-Developers are free to satisfy any struct that satisfy this logger interface. To use third party logging library with different interface, simply create an adapter struct that wraps preferred logger.
+Developers are free to replace default logger with any struct that satisfies this `Logger` interface. To use third party logging library with different interface, simply create an adapter struct that wraps preferred logger.
