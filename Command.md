@@ -1,8 +1,8 @@
-`sarah.Command` interface represents a plugin that receives user input and return response. `Command.Match` is called against user input in `Bot.Respond`. If it returns true, the command is considered "corresponds to user input," and hence its `Execute` method is called.
+`sarah.Command` interface represents a plugin that receives user input and returns response. `Command.Match` is called against user input in `Bot.Respond`. If it returns true, the command is considered "corresponds to user input," and hence its `Execute` method is called.
 
 Any struct that satisfies `sarah.Command` interface can be fed to `Bot.AppendCommand` as a command. However `sarah.CommandPropsBuilder` is provided to easily implement Command interface on the fly. The use of `sarah.CommandPropsBuilder` has some advantages such as live configuration update. See [CommandPropsBuilder](https://github.com/oklahomer/go-sarah/wiki/CommandPropsBuilder) for detail.
 
-Simplest form of `sarah.Command` implementation can be something like below:
+The simplest form of `sarah.Command` implementation can be something like below:
 ```go
 type HelloCommand struct {
 }
