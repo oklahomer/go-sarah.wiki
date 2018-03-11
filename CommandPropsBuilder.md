@@ -71,7 +71,7 @@ var SlackProps = sarah.NewCommandPropsBuilder().
 ```
 
 # Returned sarah.CommandProps
-On `CommandPropsBuilder.Build` or `CommandPropsBuilder.MustBuild`, previously given arguments are validated and, if they are valid, an instance that represents non-contradicting set of arguments to construct `sarah.Command` is returned. That is `sarah.CommandProps`. This can be passed to `sarah.Runner` as `sarah.RunnerOption`.
+On `CommandPropsBuilder.Build` or `CommandPropsBuilder.MustBuild`, previously given arguments are validated and, if they are valid, an instance that represents a non-contradicting set of arguments to construct `sarah.Command` is returned. That is `sarah.CommandProps`. This can be passed to `sarah.Runner` as `sarah.RunnerOption`.
 
 While `sarah.Command` can be directly added to `sarah.Bot` via `Bot.AppendCommand`, `sarah.CommandProps` is passed to `sarah.Runner`. This is because `sarah.Runner` is responsible for managing other components' life cycle.
 
