@@ -1,0 +1,51 @@
+# v2.0.0 Development Motives
+
+Ever since [go-sarah's initial release two years ago](https://github.com/oklahomer/go-sarah/releases/tag/v1.0.0), this has been a huge help to the author's ChatOps. During these years, some minor improvements and bug fixes mostly without interface changes were introduced. However, a desire to add some improvements that involve drastic interface changes is still not fulfilled, leaving the author in a dilemma of either maintaining the API or adding breaking changes. Version 2 development is one such project to introduce API changes to improve go-sarah as a whole. 
+
+Previous v1.x focused on providing a group of components with minimal interfaces to maximize customizability. Dividing core features into components, defining the interface for each of them, and letting them interact with each other helped a lot to increase customizability and maintainability. In terms of handiness, developers were encouraged to define their own utility code to minimize their works. However, it was also true that many projects had to implement their own boilerplates that were quite similar to each other. Version 2 more focuses on providing some utilities to ease developers' tasks while still maintaining its customizability and maintainability while some feature improvements are also added.
+
+# Major Interface Improvements
+## Removal of sarah.Runner
+Previously, developers had to call `sarah.NewRunner()` to initialize `sarah.Runner` and call `Runner.Run()` to start bot interaction, which did not make good sense; Developers had to initialize an instance just to call `Run()` method one time. To simplify such interaction, now a global function -- `sarah.Run()` -- is provided. This initializes internal `runner` and then call its `Run()` method.
+
+See https://github.com/oklahomer/go-sarah/issues/72 for details.
+
+## A New way to access sarah.Status
+`Runner.Status()` was the way to fetch currently running bot status, but `sarah.Runner` is now removed. Instead, global function `sarah.CurrentStatus()` is given to return internal runner's status.
+
+## Introducing sarah.RegisterXxx to replace old sarah.WithXxx 
+With v1.x, developers had two options to change bot behavior:
+- One way was to call `sarah.WithXxx()` to create `sarah.RunnerOption` and pass each of them to `sarah.NewRunner()` as [a function option](https://dave.cheney.net/2014/10/17/functional-options-for-friendly-apis).
+- Another way was to instantiate `sarah.RunnerOptions` that holds zero or more `sarah.RunnerOption`, add as many `sarah.RunnerOption` to it and then pass this to `sarah.NewRunner()`. The benefit of this is that developers can pass `sarah.RunnerOptions` around to append the desired number of `sarah.RunnerOption`s.  However, developers still had to initialize `sarah.RunnerOptions`.
+
+From v2.x, those global functions -- sarah.WithXxx` -- that return `sarah.RunnerOption` are replaced by global functions -- sarah.RegisterXxx` to register desired options. When `sarah.Run()` is called, registered options are activated. In this way, a package can register its option within its `init()` function. Packages under [examples/simple/plugins/](https://github.com/oklahomer/go-sarah/tree/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/plugins) such as [examples/simple/plugins/hello/props.go](https://github.com/oklahomer/go-sarah/blob/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/plugins/hello/props.go) show such examples. With this option, the main package [only has to import those packages](https://github.com/oklahomer/go-sarah/blob/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/main.go#L15) to register options. When a manual configuration is still needed, that can be ignited from main package. e.g. O/R mapper has to be initialized and then passed to a plugin constructor. See [Todo command initialization](https://github.com/oklahomer/go-sarah/blob/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/main.go#L74) for such example
+
+## Selectively Return Command Usage Instruction
+In v1, `Command.Match()` is called to see if user input is trying to ignite its belonging `sarah.Command`. 
+[/examples/simple/plugins/morning/props.go](https://github.com/oklahomer/go-sarah/blob/fb74461b4239cf49d192cfddfba371167410f3f7/examples/simple/plugins/morning/props.go) shows such example. In a similar way, a command can check if the input is sent in a specific group. When an input is sent from a different group, then simply return `false` so the users do not notice the existence of such command. However, when a user inputs a help command, all registered `sarah.Command`s' `Command. InputExample()` were called and results were sent back to the user. Therefore, the command for specific groups was not really hidden.
+In v2, `Command.InputExample()` is replaced with `Command.Instruction()`. This method receives `sarah.Input` just like `Command.Match()`. When this returns an empty string, the usage instruction of such command is excluded from the help command's result. 
+
+See https://github.com/oklahomer/go-sarah/issues/71 for details.
+
+# New Features and Major Improvements
+## Cusmozing Handler for Escalated Errors
+Errors can be escalated from bot to `sarah.Runner` through a designated function. Returned error is checked and if its type is `*sarah.BotNonContinuableError`, such state is notified to administrators via registered `sarah.Alerter` implementations. In v2, developers can register additional error handler to judge escalated error is worth being notified to administrators or the bot should be stopped. 
+
+See https://github.com/oklahomer/go-sarah/pull/81 for details.
+
+## Generalized Watcher Mechanism
+[Live Configuration Update](https://github.com/oklahomer/go-sarah/wiki/Live-Configuration-Update) is a signature feature of `go-sarah`. This, however, only supported file system monitoring to notify config file update events and rebuild `sarah.Command`/`sarah.ScheduledTask`. Watcher mechanism is more generalized in v2 release so other configuration management mechanism can be supported.
+This would help keep synced with centralized configuration management systems such as HashiCorp's [Consul](https://www.consul.io/configuration.html), LINE's [Central Dogma](https://line.github.io/centraldogma/) or other similar systems.
+
+See https://github.com/oklahomer/go-sarah/issues/82 for details.
+
+# Minor Improvements
+## Employing xerrors
+From v2, this project uses xerrors instead of standard errors package.
+https://github.com/oklahomer/go-sarah/issues/74
+
+## Updating golack
+Version 2 employs updated [golack](https://github.com/oklahomer/golack) package so its slack adapter can manipulate thread message interactions. In the course of this modification, some functions to generate `sarah.CommandResponse` are unified.
+
+## Other improvements
+See https://github.com/oklahomer/go-sarah/issues?utf8=%E2%9C%93&q=+label%3Av2+ to see all updates.
