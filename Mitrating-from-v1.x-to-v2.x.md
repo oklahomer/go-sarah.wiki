@@ -40,7 +40,7 @@ func main() {
 	status := runner.Status()
 }
 
-func setupSlack(options * RunnerOptions) {
+func setupSlack(options *sarah.RunnerOptions) {
 	// Setup slack adapter.
 	slackConfig := slack.NewConfig()
 	slackConfig.Token = "REPLACE THIS"
@@ -113,6 +113,67 @@ See https://github.com/oklahomer/go-sarah/issues/72 for details.
 
 ## A New way to access sarah.Status
 `Runner.Status()` was the way to fetch currently running bot status, but `sarah.Runner` is now removed. Instead, global function `sarah.CurrentStatus()` is given to return internal runner's status.
+
+### Old Status Retrieval
+```go
+func main() {
+	// Some initialization comes here.
+	runner := ....
+
+	// Run.
+	go func() {
+		runner.Run(context.TODO())
+	}
+
+	// Supervise status. Runner instance had to be passed around.
+	go supervise(runner)
+
+	// The rest comes here.
+}
+
+func supervise(runner sarah.Runner) {
+	ticker := time.NewTicker(time.Second)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case t := <-ticker.C:
+			status := runner.Status()
+			// Do something with this.
+			// Return if runner is completely stopped.
+		}
+	}
+}
+```
+
+### New Status Retrieval
+```go
+func main() {
+	// Setup and run bot.
+	go runBot()
+
+	// Supervise status.
+	// Runner instance does not have to be passed.
+	// sarah.CurrentStatus() can be called even if the bot is not yet fully setup.
+	go supervise()
+
+	// The rest comes here.
+}
+
+func supervise() {
+	ticker := time.NewTicker(time.Second)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case t := <-ticker.C:
+			status := sarah.CurrentStatus()
+			// Do something with this.
+			// Return if runner is completely stopped.
+		}
+	}
+}
+```
 
 ## Introducing sarah.RegisterXxx to replace old sarah.WithXxx 
 With v1.x, developers had two options to change bot behavior:
