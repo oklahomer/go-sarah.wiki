@@ -185,24 +185,45 @@ With v1.x, developers had two options to change bot behavior:
 From v2.x, those global functions -- sarah.WithXxx` -- that return `sarah.RunnerOption` are replaced by global functions -- sarah.RegisterXxx` to register desired options. When `sarah.Run()` is called, registered options are activated. In this way, a package can register its option within its `init()` function. Packages under [examples/simple/plugins/](https://github.com/oklahomer/go-sarah/tree/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/plugins) such as [examples/simple/plugins/hello/props.go](https://github.com/oklahomer/go-sarah/blob/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/plugins/hello/props.go) show such examples. With this option, the main package [only has to import those packages](https://github.com/oklahomer/go-sarah/blob/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/main.go#L15) to register options. When a manual configuration is still needed, that can be ignited from main package. e.g. O/R mapper has to be initialized and then passed to a plugin constructor. See [Todo command initialization](https://github.com/oklahomer/go-sarah/blob/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/main.go#L74) for such example.
 
 ### Old Usage of Functional Options
+#### In main package
+
 ```go
 func main() {
 	// A helper to stash sarah.RunnerOptions for later use.
 	options := sarah.NewRunnerOptions()
 
-	// All combersome setup flows come here.
+	// All cumbersome setup flows come here.
 
 	// Setup .hello command
-	hello := &HelloCommand{}
-	bot.AppendCommand(hello)
+	bot.AppendCommand(hello.Command)
 
 	// Setup properties to setup .guess command on the fly
-	options.Append(sarah.WithCommandProps(GuessProps))
+	options.Append(sarah.WithCommandProps(guess.Props))
 
 	// Setup sarah.Runner.
 	runnerConfig := sarah.NewConfig()
 	runner, err := sarah.NewRunner(runnerConfig, options.Arg())
 }
+```
+
+#### In each plugin package
+```go
+package guess
+
+var Props = sarah.NewCommandPropsBuilder().
+	// Some method calls follow.
+        MustBuild()
+```
+
+```go
+package hello
+
+var HelloCommand = &command{}
+
+type command struct {
+}
+
+var _ sarah.Command = (*command)(nil)
 ```
 
 ### New Usage of Register Functions
@@ -238,7 +259,7 @@ var props = sarah.NewCommandPropsBuilder().
 ```
 
 ```go
-package guess
+package hello
 
 func init() {
 	// Register sarah.Command instance.
