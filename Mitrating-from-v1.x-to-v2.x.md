@@ -8,6 +8,107 @@ Previous v1.x focused on providing a group of components with minimal interfaces
 ## Removal of sarah.Runner
 Previously, developers had to call `sarah.NewRunner()` to initialize `sarah.Runner` and call `Runner.Run()` to start bot interaction, which did not make good sense; Developers had to initialize an instance just to call `Run()` method one time. To simplify such interaction, now a global function -- `sarah.Run()` -- is provided. This initializes internal `runner` and then call its `Run()` method.
 
+### Old Runner Usage
+```go
+func main() {
+	// A helper to stash sarah.RunnerOptions for later use.
+	options := sarah.NewRunnerOptions()
+
+	// Setup Slack bot.
+	// *RunnerOptions had be passed around to append desired option.
+	setupSlack(options)
+
+	// Setup properties to setup .guess command on the fly
+	options.Append(sarah.WithCommandProps(GuessProps))
+
+	// Setup sarah.Runner.
+	runnerConfig := sarah.NewConfig()
+	runner, err := sarah.NewRunner(runnerConfig, options.Arg())
+	if err != nil {
+		panic(fmt.Errorf("failed to initialize Runner: %s", err.Error()))
+	}
+
+	// Run sarah.Runner.
+	// This blocks.
+	go func() {
+		// Run sarah.Runner.
+		// This blocks.
+		runner.Run(context.TODO())
+	}
+
+	// Get current status
+	status := runner.Status()
+}
+
+func setupSlack(options * RunnerOptions) {
+	// Setup slack adapter.
+	slackConfig := slack.NewConfig()
+	slackConfig.Token = "REPLACE THIS"
+	adapter, err := slack.NewAdapter(slackConfig)
+	if err != nil {
+		panic(fmt.Errorf("faileld to setup Slack Adapter: %s", err.Error()))
+	}
+
+	// Setup storage.
+	cacheConfig := sarah.NewCacheConfig()
+	storage := sarah.NewUserContextStorage(cacheConfig)
+
+	// Setup Bot with slack adapter and default storage.
+	bot, err := sarah.NewBot(adapter, sarah.BotWithStorage(storage))
+	if err != nil {
+		panic(fmt.Errorf("faileld to setup Slack Bot: %s", err.Error()))
+	}
+	options.Append(sarah.WithBot(bot))
+}
+```
+
+## New Usage Without Runner
+
+```go
+import (
+	// Simply import some packages to register commands.
+	_ "github.com/oklahomer/go-sarah/examples/simple/plugins/guess"
+	_ "github.com/oklahomer/go-sarah/examples/simple/plugins/hello"
+)
+
+func main() {
+	// Setup Slack bot.
+	setupSlack()
+
+	// Run.
+	// This does not block.
+	config := sarah.NewConfig()
+	err = sarah.Run(context.TODO(), config)
+	if err != nil {
+		panic(fmt.Errorf("failed to run: %s", err.Error()))
+	}
+
+	// Get current status
+	status := sarah.CurrentStatus()
+}
+
+func setupSlack() {
+	// Setup slack adapter.
+	slackConfig := slack.NewConfig()
+	slackConfig.Token = "REPLACE THIS"
+	adapter, err := slack.NewAdapter(slackConfig)
+	if err != nil {
+		panic(fmt.Errorf("faileld to setup Slack Adapter: %s", err.Error()))
+	}
+
+	// Setup storage.
+	cacheConfig := sarah.NewCacheConfig()
+	storage := sarah.NewUserContextStorage(cacheConfig)
+
+	// Setup Bot with slack adapter and default storage.
+	bot, err := sarah.NewBot(adapter, sarah.BotWithStorage(storage))
+	if err != nil {
+		panic(fmt.Errorf("faileld to setup Slack Bot: %s", err.Error()))
+	}
+	sarah.RegisterBot(bot)
+}
+```
+
 See https://github.com/oklahomer/go-sarah/issues/72 for details.
 
 ## A New way to access sarah.Status
