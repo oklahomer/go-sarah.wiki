@@ -8,6 +8,8 @@ Previous v1.x focused on providing a group of components with minimal interfaces
 ## Removal of sarah.Runner
 Previously, developers had to call `sarah.NewRunner()` to initialize `sarah.Runner` and call `Runner.Run()` to start bot interaction, which did not make good sense; Developers had to initialize an instance just to call `Run()` method one time. To simplify such interaction, now a global function -- `sarah.Run()` -- is provided. This initializes internal `runner` and then call its `Run()` method.
 
+Also, some global functions such as `sarah.CurrentStatus()` and `sarah.RegisterXxx` are added to access such internal state so developers no longer have to pass around some instances to modify behavior or access internal state. This not only provides easier APIs, but also boosts the handiness of each package's `init()` function.
+
 ### Old Runner Usage
 ```go
 func main() {
