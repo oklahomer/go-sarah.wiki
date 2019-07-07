@@ -180,7 +180,75 @@ With v1.x, developers had two options to change bot behavior:
 - One way was to call `sarah.WithXxx()` to create `sarah.RunnerOption` and pass each of them to `sarah.NewRunner()` as [a function option](https://dave.cheney.net/2014/10/17/functional-options-for-friendly-apis).
 - Another way was to instantiate `sarah.RunnerOptions` that holds zero or more `sarah.RunnerOption`, add as many `sarah.RunnerOption` to it and then pass this to `sarah.NewRunner()`. The benefit of this is that developers can pass `sarah.RunnerOptions` around to append the desired number of `sarah.RunnerOption`s.  However, developers still had to initialize `sarah.RunnerOptions`.
 
-From v2.x, those global functions -- sarah.WithXxx` -- that return `sarah.RunnerOption` are replaced by global functions -- sarah.RegisterXxx` to register desired options. When `sarah.Run()` is called, registered options are activated. In this way, a package can register its option within its `init()` function. Packages under [examples/simple/plugins/](https://github.com/oklahomer/go-sarah/tree/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/plugins) such as [examples/simple/plugins/hello/props.go](https://github.com/oklahomer/go-sarah/blob/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/plugins/hello/props.go) show such examples. With this option, the main package [only has to import those packages](https://github.com/oklahomer/go-sarah/blob/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/main.go#L15) to register options. When a manual configuration is still needed, that can be ignited from main package. e.g. O/R mapper has to be initialized and then passed to a plugin constructor. See [Todo command initialization](https://github.com/oklahomer/go-sarah/blob/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/main.go#L74) for such example
+From v2.x, those global functions -- sarah.WithXxx` -- that return `sarah.RunnerOption` are replaced by global functions -- sarah.RegisterXxx` to register desired options. When `sarah.Run()` is called, registered options are activated. In this way, a package can register its option within its `init()` function. Packages under [examples/simple/plugins/](https://github.com/oklahomer/go-sarah/tree/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/plugins) such as [examples/simple/plugins/hello/props.go](https://github.com/oklahomer/go-sarah/blob/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/plugins/hello/props.go) show such examples. With this option, the main package [only has to import those packages](https://github.com/oklahomer/go-sarah/blob/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/main.go#L15) to register options. When a manual configuration is still needed, that can be ignited from main package. e.g. O/R mapper has to be initialized and then passed to a plugin constructor. See [Todo command initialization](https://github.com/oklahomer/go-sarah/blob/09066e0f26eaaa0b0ea6b97c8f2d0e3f62c2ecc4/examples/simple/main.go#L74) for such example.
+
+### Old Usage of Functional Options
+```go
+func main() {
+	// A helper to stash sarah.RunnerOptions for later use.
+	options := sarah.NewRunnerOptions()
+
+	// All combersome setup flows come here.
+
+	// Setup .hello command
+	hello := &HelloCommand{}
+	bot.AppendCommand(hello)
+
+	// Setup properties to setup .guess command on the fly
+	options.Append(sarah.WithCommandProps(GuessProps))
+
+	// Setup sarah.Runner.
+	runnerConfig := sarah.NewConfig()
+	runner, err := sarah.NewRunner(runnerConfig, options.Arg())
+}
+```
+
+### New Usage of Register Functions
+#### In main package
+```go
+package main
+
+import (
+	// Simply import some packages to register commands.
+	_ "github.com/oklahomer/go-sarah/examples/simple/plugins/guess"
+	_ "github.com/oklahomer/go-sarah/examples/simple/plugins/hello"
+)
+
+func main() {
+	// Run.
+	cfg := sarah.NewConfig()
+	sarah.Run(cfg)
+}
+```
+
+#### In each plugin package
+```go
+package guess
+
+func init() {
+	// Register sarah.CommandProps.
+	sarah.RegisterCommandProps(props)
+}
+
+var props = sarah.NewCommandPropsBuilder().
+	// Some method calls follow.
+        MustBuild()
+```
+
+```go
+package guess
+
+func init() {
+	// Register sarah.Command instance.
+	sarah.RegisterCommand(slack.SLACK, &command{})
+}
+
+type command struct {
+}
+
+var _ sarah.Command = (*command)(nil)
+
+```
 
 ## Selectively Return Command Usage Instruction
 In v1, `Command.Match()` is called to see if user input is trying to ignite its belonging `sarah.Command`. 
