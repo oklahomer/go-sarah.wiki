@@ -2,6 +2,9 @@ This project, `go-sarah`, is a general purpose bot framework that enables develo
 
 This framework is composed of fine-grained components to provide those features. Those components have their own interfaces and default implementations, so developers are free to customize bot behavior by supplying own implementation.
 
+# Migration Guide
+For those who are using the older version of go-sarah, take a look at [Mitrating from v1.x to v2.x](https://github.com/oklahomer/go-sarah/wiki/Mitrating-from-v1.x-to-v2.x) to migrate to the newer version.
+
 # Table of Contents 
 - [Stateful Command](#stateful-command)
   - [Input Arguments in a Conversational Manner](#input-arguments-in-a-conversational-manner)
