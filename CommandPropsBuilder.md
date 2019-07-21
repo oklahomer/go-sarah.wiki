@@ -3,7 +3,7 @@
 - to validate input and create a non-contradicting set of arguments to construct `sarah.Command`
 - to ease `sarah.Command` creation by providing handy builder method without damaging customizability
 
-To use [Live Configuration Update](https://github.com/oklahomer/go-sarah/wiki/Live-Configuration-Update), the use of `sarah.CommandProps` returned from `CommandPropsBuilder.Build` is required. This is covered in later section.
+To use [Live Configuration Update](https://github.com/oklahomer/go-sarah/wiki/Live-Configuration-Update), the use of `sarah.CommandProps` returned from `CommandPropsBuilder.Build` is required. This is covered in the later section.
 
 # Usage
 ## Basic
@@ -14,7 +14,9 @@ var matchPattern = regexp.MustCompile(`^\.echo`)
 var SlackProps = sarah.NewCommandPropsBuilder().
         BotType(slack.SLACK).
         Identifier("echo").
-        InputExample(".echo knock knock").
+        InstructionFunc(func(_ *sarah.HelpInput) string {
+                return `Input .echo "foo" to get "foo"`
+        }).
         MatchPattern(matchPattern).
         Func(func(_ context.Context, input sarah.Input) (*sarah.CommandResponse, error) {
                 // ".echo foo" to "foo"
@@ -27,18 +29,35 @@ var SlackProps = sarah.NewCommandPropsBuilder().
 Use `CommandPropsBuilder.MatchFunc` instead of `CommandPropsBuilder.MatchPattern` like below to have more customized input matching. With this setting the whole `sarah.Input` can be passed on matching.
 
 ```go
-var SlackProps = sarah.NewCommandPropsBuilder().
+func isAdminRoom(input sarah.Input) bool {
+        // Do something with input to 
+        return string(input.ReplyTo()) == "#admin"
+}
+
+var slackProps = sarah.NewCommandPropsBuilder().
 	BotType(slack.SLACK).
 	Identifier("morning").
-	InputExample(".morning").
+        InstructionFunc(func(input *sarah.HelpInput) string {
+                // 1. See if the input is from a privileged room.
+                // If not return empty string so the instruction is not returned to the non-admin user.
+                if !isAdminRoom(input) {
+                        return ""
+                }
+                return `Input ".morning" to greet.`
+        }).
 	MatchFunc(func(input sarah.Input) bool {
-		// 1. See if the input message starts with ".morning"
+                // 1. See if the input is from a privileged room.
+                if !isAdminRoom(input) {
+                        return false
+                }
+
+		// 2. See if the input message starts with ".morning"
 		match := strings.HasPrefix(input.Message(), ".morning")
 		if !match {
 			return false
 		}
 
-		// 2. See if current time between 00:00 - 11:59
+		// 3. See if current time between 00:00 - 11:59
 		hour := time.Now().Hour()
 		return hour >= 0 && hour < 12
 	}).
@@ -46,6 +65,8 @@ var SlackProps = sarah.NewCommandPropsBuilder().
 		return slack.NewStringResponse("Good morning."), nil
 	}).
 	MustBuild()
+
+sarah.RegisterCommandProps(slackProps)
 ```
 
 ## Live Configuration Update
@@ -56,18 +77,22 @@ var SlackProps = sarah.NewCommandPropsBuilder().
 // sarah.Runner's internal watcher, sarah.Watcher implementation, supervises config directory to re-configure on file update event.
 // File located at sarah.Config.PluginConfigRoot + "/" + BotType + "/" Identifier ".(yaml|yml|json) is subject to supervise.
 config := &myConfig{}
-var SlackProps = sarah.NewCommandPropsBuilder().
+var slackProps = sarah.NewCommandPropsBuilder().
 	BotType(slack.SLACK).
 	Identifier("morning").
-	InputExample(".morning").
+        InstructionFunc(func(input *sarah.HelpInput) string {
+                return `Input ".morning" to greet`
+        }).
 	MatchFunc(func(input sarah.Input) bool {
-		return true
+		return input.Message() == ".morning"
 	}).
 	ConfigurableFunc(config, func(_ context.Context, _ sarah.Input, cfg sarah.CommandConfig) (*sarah.CommandResponse, error) {
 		typedConfig := cfg.(*myConfig)
 		return slack.NewStringResponse(typedConfig.Foo), nil
 	}).
 	MustBuild()
+
+sarah.RegisterCommandProps(slackProps)
 ```
 
 # Returned sarah.CommandProps
@@ -80,7 +105,9 @@ var matchPattern = regexp.MustCompile(`^\.echo`)
 var props = sarah.NewCommandPropsBuilder().
         BotType(slack.SLACK).
         Identifier("echo").
-        InputExample(".echo knock knock").
+        InstructionFunc(func(input *sarah.HelpInput) string {
+                return `Send ".echo knock knock" and see what happens.`
+        }).
         MatchPattern(matchPattern).
         Func(func(_ context.Context, input sarah.Input) (*sarah.CommandResponse, error) {
                 // ".echo foo" to "foo"
@@ -88,6 +115,5 @@ var props = sarah.NewCommandPropsBuilder().
         }).
         MustBuild()
 
-runner, _ := sarah.NewRunner(config, sarah.WithCommandProps(props))
-runner.Run(context.TODO())
+sarah.RegisterCommandProps(props)
 ```
