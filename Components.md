@@ -7,22 +7,22 @@
 Instead of trying to meet all developers’ needs, this bot framework is composed of fine-grained replaceable components. Each component has its interface and at least one default implementation. If one wishes to modify bot’s behavior, one may implement the corresponding interface and replace default implementation. They each are designed to have one and only one domain to serve, so customization should require minimum effort.
 
 # Details
-## The core (runner)
-`go-sarah`'s core -- technically a private struct called `runner` is responsible for coordinating all other component' life cycles.
+## The Core (runner)
+`go-sarah`'s core -- technically a private struct called `runner` -- is responsible for coordinating all other component' life cycles.
 See [Runner](https://github.com/oklahomer/go-sarah/wiki/Runner) for details.
 
 ## Bot / Adapter
-`sarah.Bot` implementation is responsible for receiving input from chat service, respond with proper command execution, sending output back to chat service. While `sarah.Runner` is responsible for coordinating all components, this works as a bridge between go-sarah's system and connected chat service.
+`sarah.Bot` implementation is responsible for receiving input from chat service, responding with proper command execution and sending output back to chat service. While `sarah.Runner` is responsible for coordinating all components, this works as a bridge between go-sarah's system and connected chat service.
 See [Default Bot and Adapter](https://github.com/oklahomer/go-sarah/wiki/Default-Bot-and-Adapter) for details.
 
 ## Command
-`sarah.Command` interface represents a plugin that receives user input and returns response.  See [Command](https://github.com/oklahomer/go-sarah/wiki/Command) for details.
+`sarah.Command` interface represents a plugin that receives user input and returns a response.  See [Command](https://github.com/oklahomer/go-sarah/wiki/Command) for details.
 
 ## Scheduled Task
 While the command is a job that is executed against user input, a scheduled task is a job that is executed in a scheduled manner. See [ScheduledTask](https://github.com/oklahomer/go-sarah/wiki/ScheduledTask) for details.
 
 ## UserContextStorage
-The idea and its implementation of "**user's conversational context**" is go-sarah's signature feature. While typical bot implementation is somewhat "stateless" and hence user-bot interaction does not consider the previous state, Sarah let `sarah.Command` tell what action to follow on next user input and stash current state temporary. UserContextStorage is where user's current state is stored. See [UserContextStorage](https://github.com/oklahomer/go-sarah/wiki/UserContextStorage) for details.
+The idea and its implementation of "**user's conversational context**" is go-sarah's signature feature. While typical bot implementation is somewhat "stateless" and hence user-bot interaction does not consider the previous state, Sarah let `sarah.Command` tell what action to follow on next user input and stash current state temporary. UserContextStorage is where the user's current state is stored. See [UserContextStorage](https://github.com/oklahomer/go-sarah/wiki/UserContextStorage) for details.
 
 ## Worker
 `sarah.Runner` coordinates other components' job execution with its internal worker. By default `sarah.Worker`'s default implementation that supports panic-proof concurrent job execution is used. Command is also executed in this worker so developers do not have to worry about flooding inputs. Use preferred `sarah.Worker` implementation to customize worker behavior.
