@@ -7,8 +7,8 @@
 Instead of trying to meet all developers’ needs, this bot framework is composed of fine-grained replaceable components. Each component has its interface and at least one default implementation. If one wishes to modify bot’s behavior, one may implement the corresponding interface and replace default implementation. They each are designed to have one and only one domain to serve, so customization should require minimum effort.
 
 # Details
-## Runner
-`sarah.Runner` is responsible for coordinating all other components life cycles.
+## The core (runner)
+`go-sarah`'s core -- technically a private struct called `runner` is responsible for coordinating all other component' life cycles.
 See [Runner](https://github.com/oklahomer/go-sarah/wiki/Runner) for details.
 
 ## Bot / Adapter
