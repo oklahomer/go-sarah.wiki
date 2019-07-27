@@ -18,7 +18,7 @@ See [Default Bot and Adapter](https://github.com/oklahomer/go-sarah/wiki/Default
 ## Command
 `sarah.Command` interface represents a plugin that receives user input and returns a response.  See [Command](https://github.com/oklahomer/go-sarah/wiki/Command) for details.
 
-## Scheduled Task
+## ScheduledTask
 While the command is a job that is executed against user input, a scheduled task is a job that is executed in a scheduled manner. See [ScheduledTask](https://github.com/oklahomer/go-sarah/wiki/ScheduledTask) for details.
 
 ## UserContextStorage
@@ -30,3 +30,6 @@ The idea and its implementation of "**user's conversational context**" is go-sar
 ## Alerter
 When a bot confronts a critical situation and cannot continue its operation or recover, go-sarah's alerting mechanism sends an alert to the administrator. Zero or more `sarah.Alerter` implementations can be registered to send alerts to desired destinations.
 Seee [Alerter](https://github.com/oklahomer/go-sarah/wiki/Alerter) for details.
+
+## ConfigWatcher
+`sarah.ConfigWatcher` subscribes to change events of `sarah.Command`/`sarah.ScheduledTask`s' configuration values. When this notifies a change for a configuration, [Live Configuration Update](https://github.com/oklahomer/go-sarah/wiki/Live-Configuration-Update) is triggered and the corresponding Command/ScheduledTask is updated. A reference implementation that subscribes to file system is provided.
