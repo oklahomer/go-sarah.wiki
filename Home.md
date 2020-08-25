@@ -3,7 +3,7 @@ This project, `go-sarah`, is a general-purpose bot framework that enables develo
 This framework is composed of fine-grained components to provide those features. Those components have their own interfaces and default implementations, so developers are free to customize bot behavior by supplying own implementation. See [Components](https://github.com/oklahomer/go-sarah/wiki/Components) for in-detail description.
 
 # Migration Guide
-For those who are using the older version of go-sarah, take a look at [Mitrating from v1.x to v2.x](https://github.com/oklahomer/go-sarah/wiki/Mitrating-from-v1.x-to-v2.x) to migrate to the newer version.
+For those who are using the older version of go-sarah, take a look at [Migrating from v1.x to v2.x](https://github.com/oklahomer/go-sarah/wiki/Migrating-from-v1.x-to-v2.x) and [Migrating from v2.x to v3.x](https://github.com/oklahomer/go-sarah/wiki/Migrating-from-v2.x-to-v3.x) to migrate to the newer version.
 
 # Table of Contents 
 - [Stateful Command](#stateful-command)
