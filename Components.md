@@ -12,7 +12,7 @@ Instead of trying to meet all developers’ needs with one implementation, this 
 See [Runner](https://github.com/oklahomer/go-sarah/wiki/Runner) for details.
 
 ## Bot / Adapter
-`sarah.Bot` implementation is responsible for receiving input from a chat service, responding with proper command execution, and sending output back to the chat service. While `sarah.Runner` is responsible for coordinating all components, this works as a bridge between go-sarah's system and connected chat service.
+`sarah.Bot` implementation is responsible for receiving input from a chat service, responding with proper command execution, and sending output back to the chat service. While `sarah.Runner` is responsible for coordinating all components, this works as a bridge between go-sarah's system and the connected chat service.
 See [Default Bot and Adapter](https://github.com/oklahomer/go-sarah/wiki/Default-Bot-and-Adapter) for details.
 
 ## Command
