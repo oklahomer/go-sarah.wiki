@@ -1,7 +1,7 @@
 # Overview
 `go-sarah` is composed of fine-grained components to provide rich features with higher customizability. Those components have their own interfaces and default implementations, so developers are free to customize bot behavior by replacing default implementation with own customized implementation. Those components support a unique feature called "_**stateful command**_" as well as some basic features such as _**command**_ and _**scheduled task**_. In addition to those features, rich lifecycle management including _**live configuration update**_, _**customizable alerting mechanism**_, _**automated command/task (re-)building**_ and _**concurrent command/task execution**_ are supported.
 
-![](https://raw.githubusercontent.com/oklahomer/go-sarah/master/doc/uml/components.png)
+[![](https://raw.githubusercontent.com/oklahomer/go-sarah/master/doc/uml/components.png)](https://raw.githubusercontent.com/oklahomer/go-sarah/master/doc/uml/components.png)
 
 # Design Rationale
 Instead of trying to meet all developers’ needs, this bot framework is composed of fine-grained replaceable components. Each component has its interface and at least one default implementation. If one wishes to modify bot’s behavior, one may implement the corresponding interface and replace default implementation. They each are designed to have one and only one domain to serve, so customization should require minimum effort.
