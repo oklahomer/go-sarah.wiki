@@ -4,7 +4,7 @@
 [![](https://raw.githubusercontent.com/oklahomer/go-sarah/master/doc/uml/components.png)](https://raw.githubusercontent.com/oklahomer/go-sarah/master/doc/uml/components.png)
 
 # Design Rationale
-Instead of trying to meet all developers’ needs, this bot framework is composed of fine-grained replaceable components. Each component has its interface and at least one default implementation. If one wishes to modify the bot’s behavior, one may implement the corresponding interface and replace the default implementation. They each are designed to have one and only one domain to serve, so customization should require minimum effort.
+Instead of trying to meet all developers’ needs with one implementation, this bot framework is composed of fine-grained replaceable components. Each component has its own interface and at least one default implementation. If one wishes to modify the bot’s behavior, one may implement the corresponding interface and replace the default implementation. They each are designed to have one and only one domain to serve, so customization should require minimum effort.
 
 # Details
 ## The Core (runner)
