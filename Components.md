@@ -19,7 +19,7 @@ See [Default Bot and Adapter](https://github.com/oklahomer/go-sarah/wiki/Default
 `sarah.Command` interface represents a plugin that receives user input and returns a response.  See [Command](https://github.com/oklahomer/go-sarah/wiki/Command) for details.
 
 ## ScheduledTask
-While the command is a job that is executed against user input, a scheduled task is a job that is executed in a scheduled manner. See [ScheduledTask](https://github.com/oklahomer/go-sarah/wiki/ScheduledTask) for details.
+While the command is a job executed against user input, a scheduled task is a job that is executed in a scheduled manner. See [ScheduledTask](https://github.com/oklahomer/go-sarah/wiki/ScheduledTask) for details.
 
 ## UserContextStorage
 The idea and its implementation of "**user's conversational context**" is go-sarah's signature feature. While typical bot implementation is somewhat "stateless" and hence user-bot interaction does not consider the previous state, Sarah let `sarah.Command` tell what action to follow on next user input and stash current state temporarily. UserContextStorage is where the user's current state is stored. See [UserContextStorage](https://github.com/oklahomer/go-sarah/wiki/UserContextStorage) for details.
